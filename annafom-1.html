@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>annafom – AI Image Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#07071a;font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden;color:#fff}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#0f0f2a}::-webkit-scrollbar-thumb{background:linear-gradient(#ff6bbd,#9b5bff);border-radius:3px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes bounceIn{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{transform:translateY(25px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 15px rgba(255,107,189,.4)}50%{box-shadow:0 0 35px rgba(255,107,189,.9)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes rainbow{0%{border-color:#ff6b6b}20%{border-color:#ffd93d}40%{border-color:#6bcb77}60%{border-color:#4d96ff}80%{border-color:#c77dff}100%{border-color:#ff6b6b}}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;animation:blink 2s infinite}
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(10,10,28,.97);border-top:1px solid rgba(155,91,255,.25);display:flex;z-index:100;backdrop-filter:blur(10px)}
+.nbtn{flex:1;padding:12px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:transparent;transition:all .2s}
+.nbtn .ni{font-size:22px}.nbtn .nl{font-size:9px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.35);text-transform:uppercase}
+.nbtn.on .nl{color:#ff6bbd}.nbtn.on .ni{filter:drop-shadow(0 0 8px #ff6bbd)}
+/* PAGES */
+.page{display:none;padding-bottom:80px;position:relative;z-index:5}
+.page.on{display:block}
+/* TOP AD */
+.adtop{background:linear-gradient(135deg,#12082a,#0a1428);border-bottom:2px solid rgba(255,107,189,.2);padding:7px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.adlbl{font-size:8px;color:rgba(255,255,255,.28);font-weight:700;letter-spacing:2px}
+.adtxt{flex:1;text-align:center;font-size:11px;font-weight:800;background:linear-gradient(90deg,#ff6bbd,#ffd93d,#6bcb77,#4d96ff,#c77dff,#ff6bbd);background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 4s linear infinite}
+/* HEADER */
+.hdr{padding:18px 16px 10px;text-align:center;background:linear-gradient(180deg,rgba(155,91,255,.15),transparent)}
+.logo{width:76px;height:76px;margin:0 auto 10px;position:relative;animation:float 3s ease-in-out infinite}
+.lgr{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;background:linear-gradient(#07071a,#07071a) padding-box,linear-gradient(135deg,#ff6bbd,#9b5bff,#4d96ff,#ffd93d) border-box;animation:spin 5s linear infinite}
+.lgc{position:absolute;inset:9px;border-radius:50%;background:linear-gradient(135deg,#1a0a2e,#0a0a2e);display:flex;align-items:center;justify-content:center;font-size:28px}
+.anm{font-family:'Fredoka One',cursive;font-size:36px;background:linear-gradient(135deg,#ff6bbd,#c77dff,#4d96ff,#ffd93d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,107,189,.5));letter-spacing:2px}
+.atag{font-size:10px;color:rgba(255,255,255,.4);font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-top:3px}
+/* API SECTION */
+.apisec{margin:0 16px 14px;background:linear-gradient(135deg,rgba(255,107,189,.1),rgba(155,91,255,.1));border:1px solid rgba(255,107,189,.28);border-radius:20px;padding:14px}
+.apititle{font-size:12px;font-weight:900;color:#ff6bbd;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.apirow{display:flex;gap:8px}
+.apiin{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,107,189,.28);border-radius:12px;padding:10px 14px;color:#fff;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;outline:none}
+.apiin::placeholder{color:rgba(255,255,255,.28)}.apiin:focus{border-color:#ff6bbd}
+.apisave{padding:10px 16px;background:linear-gradient(135deg,#ff6bbd,#c77dff);border:none;border-radius:12px;color:#fff;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.apist{font-size:11px;margin-top:8px;font-weight:700;display:none;color:#6bcb77}
+.apihn{font-size:10px;color:rgba(255,255,255,.32);margin-top:6px;line-height:1.5}
+/* AI TABS */
+.aisec{padding:0 16px 12px}
+.slbl{font-size:10px;color:rgba(255,255,255,.38);font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:9px;text-align:center}
+.aitabs{display:flex;gap:8px}
+.aitab{flex:1;padding:10px 5px;border-radius:15px;border:2px solid rgba(255,255,255,.07);cursor:pointer;text-align:center;transition:all .25s;background:rgba(255,255,255,.03);position:relative;user-select:none}
+.aitab.ac{background:linear-gradient(135deg,rgba(255,107,189,.2),rgba(155,91,255,.2));border-color:#ff6bbd;animation:pulse 2s infinite}
+.aitab.ag{background:linear-gradient(135deg,rgba(78,205,196,.2),rgba(77,150,255,.2));border-color:#4ecdc4}
+.aitab.ap{background:linear-gradient(135deg,rgba(255,217,61,.2),rgba(107,203,119,.2));border-color:#ffd93d}
+.tbe{font-size:19px;display:block;margin-bottom:3px}.tbn{font-size:8.5px;font-weight:800;color:#fff;line-height:1.2}
+.tlive{position:absolute;top:4px;right:4px;background:#6bcb77;color:#fff;font-size:7px;font-weight:900;padding:1px 4px;border-radius:5px}
+/* UPLOAD */
+.upwrap{padding:0 16px 12px}
+.upbox{border-radius:22px;border:2px dashed rgba(155,91,255,.32);min-height:195px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(135deg,rgba(155,91,255,.05),rgba(77,150,255,.04));cursor:pointer;transition:all .3s;animation:rainbow 5s linear infinite;position:relative}
+.upbox:active{transform:scale(.98)}
+.previmg{width:100%;height:195px;object-fit:cover;border-radius:20px;display:none}
+.upph{text-align:center;padding:24px;pointer-events:none}
+.upico{font-size:46px;animation:float 2.5s ease-in-out infinite;display:block;margin-bottom:10px}
+.uptxt{font-size:15px;font-weight:800;color:rgba(255,255,255,.68);margin-bottom:5px}
+.upsub{font-size:11px;color:rgba(255,255,255,.28);font-weight:600}
+.brow{display:flex;gap:10px;margin-top:11px}
+.btn{flex:1;padding:13px;border-radius:17px;border:none;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .25s;user-select:none}
+.btn:active{transform:scale(.96)}
+.bpu{background:linear-gradient(135deg,#9b5bff,#c77dff);color:#fff;box-shadow:0 6px 20px rgba(155,91,255,.4)}
+.bpp{background:linear-gradient(135deg,#ff6bbd,#ff8e8e);color:#fff;box-shadow:0 6px 20px rgba(255,107,189,.4)}
+.bpg{background:rgba(255,255,255,.07);color:rgba(255,255,255,.68);border:1px solid rgba(255,255,255,.1)}
+.banal{width:100%;padding:17px;border-radius:19px;border:none;font-family:'Fredoka One',cursive;font-size:19px;cursor:pointer;background:linear-gradient(135deg,#ff6bbd,#c77dff,#4d96ff);color:#fff;letter-spacing:2px;text-transform:uppercase;box-shadow:0 10px 35px rgba(155,91,255,.5);transition:all .3s;margin-top:11px;display:none;position:relative;overflow:hidden}
+.banal:disabled{opacity:.5;cursor:not-allowed}.banal:not(:disabled):active{transform:scale(.97)}
+/* ERR */
+.errb{margin:0 16px 10px;padding:11px 14px;background:rgba(255,80,80,.12);border:1px solid rgba(255,80,80,.28);border-radius:14px;color:#ff8e8e;font-size:12px;font-weight:700;text-align:center;display:none}
+/* LOADING */
+.ldiv{padding:28px 16px;text-align:center;display:none}
+.sring{width:65px;height:65px;border-radius:50%;border:4px solid rgba(255,107,189,.14);border-top-color:#ff6bbd;border-right-color:#c77dff;animation:spin .7s linear infinite;margin:0 auto 14px}
+.ltxt{font-family:'Fredoka One',cursive;font-size:21px;background:linear-gradient(135deg,#ff6bbd,#c77dff,#4d96ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lsub{font-size:11px;color:rgba(255,255,255,.28);margin-top:7px;font-weight:700}
+/* AD MID */
+.admid{margin:0 16px 12px;height:72px;background:linear-gradient(135deg,rgba(255,217,61,.06),rgba(107,203,119,.06));border:1px dashed rgba(255,217,61,.22);border-radius:15px;display:flex;align-items:center;justify-content:center}
+.adm{font-size:10px;color:rgba(255,255,255,.2);font-weight:700;letter-spacing:1.5px;text-align:center;line-height:1.7}
+/* RESULTS */
+.reswrap{padding:0 16px 12px;display:none;animation:slideUp .4s ease}
+.reshero{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(255,107,189,.13),rgba(155,91,255,.13));border:1px solid rgba(255,107,189,.25);border-radius:20px;padding:15px;margin-bottom:12px;animation:bounceIn .5s ease}
+.rmood{font-size:46px;animation:float 3s ease-in-out infinite;flex-shrink:0}
+.rname{font-family:'Fredoka One',cursive;font-size:22px;color:#fff;line-height:1.1;word-break:break-word}
+.rbadge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;margin-top:5px}
+.rc{background:rgba(107,203,119,.17);color:#6bcb77;border:1px solid rgba(107,203,119,.32)}
+.ru{background:rgba(77,150,255,.17);color:#4d96ff;border:1px solid rgba(77,150,255,.32)}
+.rr{background:rgba(199,125,255,.17);color:#c77dff;border:1px solid rgba(199,125,255,.32)}
+.rl{background:rgba(255,217,61,.17);color:#ffd93d;border:1px solid rgba(255,217,61,.32);animation:pulse 1.5s infinite}
+.card{border-radius:18px;padding:14px;margin-bottom:11px;border:1px solid rgba(255,255,255,.06);animation:slideUp .4s ease both}
+.k1{background:linear-gradient(135deg,rgba(78,205,196,.1),rgba(77,150,255,.1));border-color:rgba(78,205,196,.25)}
+.k2{background:linear-gradient(135deg,rgba(255,107,189,.1),rgba(255,142,142,.1));border-color:rgba(255,107,189,.25)}
+.k3{background:linear-gradient(135deg,rgba(199,125,255,.1),rgba(155,91,255,.1));border-color:rgba(199,125,255,.25)}
+.k4{background:linear-gradient(135deg,rgba(255,217,61,.1),rgba(255,159,67,.1));border-color:rgba(255,217,61,.25)}
+.k5{background:linear-gradient(135deg,rgba(107,203,119,.1),rgba(78,205,196,.1));border-color:rgba(107,203,119,.25)}
+.k6{background:linear-gradient(135deg,rgba(255,217,61,.09),rgba(255,107,189,.09));border-color:rgba(255,217,61,.25)}
+.clbl{font-size:10px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:5px}
+.l1{color:#4ecdc4}.l2{color:#ff6bbd}.l3{color:#c77dff}.l4{color:#ffd93d}.l5{color:#6bcb77}.l6{color:#ffd93d}
+.cval{font-size:13.5px;font-weight:700;color:rgba(255,255,255,.83);line-height:1.55}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
+.pill{padding:4px 11px;border-radius:20px;font-size:11.5px;font-weight:700;background:rgba(255,107,189,.13);color:#ff6bbd;border:1px solid rgba(255,107,189,.25)}
+/* HISTORY */
+.histwrap{padding:16px}
+.histhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.histtitle{font-family:'Fredoka One',cursive;font-size:26px;color:#fff;display:flex;align-items:center;gap:8px}
+.btncl{padding:7px 14px;background:rgba(255,80,80,.14);border:1px solid rgba(255,80,80,.28);border-radius:12px;color:#ff8e8e;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer}
+.hempty{text-align:center;padding:50px 20px}
+.hei{font-size:60px;opacity:.4;margin-bottom:12px;animation:float 3s ease-in-out infinite}
+.het{font-size:15px;color:rgba(255,255,255,.28);font-weight:700}.hes{font-size:12px;color:rgba(255,255,255,.17);margin-top:6px;font-weight:600}
+.hlist{display:flex;flex-direction:column;gap:12px}
+.hcard{background:linear-gradient(135deg,rgba(155,91,255,.1),rgba(77,150,255,.07));border:1px solid rgba(155,91,255,.22);border-radius:18px;padding:14px;cursor:pointer;transition:all .25s;display:flex;gap:12px;align-items:center}
+.hcard:active{transform:scale(.97)}
+.hthumb{width:58px;height:58px;border-radius:13px;object-fit:cover;flex-shrink:0;border:2px solid rgba(155,91,255,.28)}
+.hinfo{flex:1;min-width:0}
+.hname{font-family:'Fredoka One',cursive;font-size:16px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcat{font-size:11px;color:#4ecdc4;font-weight:700;margin:3px 0}
+.htime{font-size:10px;color:rgba(255,255,255,.28);font-weight:600}
+.hmood{font-size:30px;flex-shrink:0}
+.hcount{font-size:11px;color:rgba(255,255,255,.28);font-weight:700;text-align:center;margin-bottom:10px}
+/* EARN */
+.earnwrap{padding:16px}
+.earntit{font-family:'Fredoka One',cursive;font-size:26px;color:#fff;margin-bottom:5px;display:flex;align-items:center;gap:8px}
+.earnsub{font-size:12px;color:rgba(255,255,255,.38);font-weight:700;margin-bottom:16px}
+.estatbox{background:linear-gradient(135deg,rgba(255,217,61,.1),rgba(255,107,189,.07));border:1px solid rgba(255,217,61,.22);border-radius:18px;padding:16px;margin-bottom:14px}
+.estlbl{font-size:11px;color:#ffd93d;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.esgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.esitem{text-align:center}
+.esval{font-family:'Fredoka One',cursive;font-size:22px;color:#fff}
+.eslbl{font-size:9px;color:rgba(255,255,255,.32);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.egrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ec{border-radius:16px;padding:14px;cursor:pointer;transition:all .28s;border:1px solid transparent;text-align:center;user-select:none}
+.ec:active{transform:scale(.95)}
+.e1{background:linear-gradient(135deg,rgba(255,107,189,.13),rgba(255,142,142,.07));border-color:rgba(255,107,189,.25)}
+.e2{background:linear-gradient(135deg,rgba(255,217,61,.13),rgba(255,159,67,.07));border-color:rgba(255,217,61,.25)}
+.e3{background:linear-gradient(135deg,rgba(78,205,196,.13),rgba(77,150,255,.07));border-color:rgba(78,205,196,.25)}
+.e4{background:linear-gradient(135deg,rgba(107,203,119,.13),rgba(78,205,196,.07));border-color:rgba(107,203,119,.25)}
+.e5{background:linear-gradient(135deg,rgba(199,125,255,.13),rgba(155,91,255,.07));border-color:rgba(199,125,255,.25)}
+.e6{background:linear-gradient(135deg,rgba(255,217,61,.13),rgba(255,107,189,.07));border-color:rgba(255,217,61,.25)}
+.ee{font-size:24px;margin-bottom:6px}.et{font-size:13px;font-weight:800;color:#fff;margin-bottom:3px}
+.ed{font-size:10px;color:rgba(255,255,255,.4);font-weight:600;line-height:1.35}
+.adwide{margin-bottom:14px;border-radius:18px;padding:16px;background:linear-gradient(135deg,rgba(155,91,255,.08),rgba(77,150,255,.08));border:1px dashed rgba(155,91,255,.3);min-height:110px;display:flex;align-items:center;justify-content:center}
+/* SETTINGS */
+.setwrap{padding:16px}
+.settit{font-family:'Fredoka One',cursive;font-size:26px;color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.setcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;margin-bottom:12px}
+.sctit{font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.srow:last-child{border-bottom:none;padding-bottom:0}
+.srlbl{font-size:13px;font-weight:700;color:rgba(255,255,255,.78)}
+.srsub{font-size:10px;color:rgba(255,255,255,.32);font-weight:600;margin-top:2px}
+.tog{width:44px;height:24px;background:rgba(255,255,255,.09);border-radius:12px;position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
+.tog.on{background:linear-gradient(135deg,#ff6bbd,#c77dff)}
+.tog::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .25s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tog.on::after{left:23px}
+.aboutcard{background:linear-gradient(135deg,rgba(255,107,189,.1),rgba(155,91,255,.1));border:1px solid rgba(255,107,189,.22);border-radius:18px;padding:18px;text-align:center;margin-bottom:12px}
+.abname{font-family:'Fredoka One',cursive;font-size:28px;background:linear-gradient(135deg,#ff6bbd,#c77dff,#4d96ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.abver{font-size:11px;color:rgba(255,255,255,.32);font-weight:700;letter-spacing:2px}
+/* CAMERA */
+.camov{position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.camhdr{font-family:'Fredoka One',cursive;font-size:24px;color:#fff}
+.camvid{width:100%;max-width:400px;border-radius:22px;border:3px solid #ff6bbd}
+.snapbtn{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#ff6bbd,#c77dff);border:4px solid #fff;cursor:pointer;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(255,107,189,.7);transition:transform .2s}
+.snapbtn:active{transform:scale(.9)}
+.camclose{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16);padding:10px 24px;border-radius:13px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px}
+/* DETAIL */
+.detov{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:400;display:none;overflow-y:auto;padding:16px;padding-bottom:80px}
+.detback{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);color:#fff;padding:8px 16px;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:16px;display:inline-block}
+.detimg{width:100%;border-radius:18px;object-fit:cover;max-height:240px;margin-bottom:14px;border:2px solid rgba(155,91,255,.28)}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="app">
+
+<!-- PAGE HOME -->
+<div class="page on" id="pg-home">
+  <div class="adtop"><span class="adlbl">AD</span><div class="adtxt">✨ Try Premium – Unlimited Scans + No Ads! Upgrade Now ✨</div><span class="adlbl">AD</span></div>
+  <div class="hdr">
+    <div class="logo"><div class="lgr"></div><div class="lgc">🔍</div></div>
+    <div class="anm">annafom</div>
+    <div class="atag">AI Image Intelligence</div>
+  </div>
+  <div class="apisec">
+    <div class="apititle">🔑 AI API Key</div>
+    <div class="apirow">
+      <input type="password" class="apiin" id="k1" placeholder="Paste Anthropic API key here..."/>
+      <button class="apisave" onclick="saveKey()">Save</button>
+    </div>
+    <div class="apist" id="kst"></div>
+    <div class="apihn">Get free key → <strong style="color:#ff6bbd">console.anthropic.com</strong> → API Keys → Create Key</div>
+  </div>
+  <div class="aisec">
+    <div class="slbl">⚡ AI Engine</div>
+    <div class="aitabs">
+      <div class="aitab ac" id="tc" onclick="selAI('c',this)"><span class="tlive">LIVE</span><span class="tbe">🤖</span><div class="tbn">Claude Sonnet 4.5</div></div>
+      <div class="aitab" id="tg" onclick="selAI('g',this)"><span class="tbe">✨</span><div class="tbn">Gemini 3 Flash</div></div>
+      <div class="aitab" id="tp" onclick="selAI('p',this)"><span class="tbe">🧠</span><div class="tbn">GPT-5.2</div></div>
+    </div>
+  </div>
+  <div class="upwrap">
+    <div class="upbox" id="upbox" onclick="doUpload()">
+      <img class="previmg" id="prev" alt=""/>
+      <div class="upph" id="upph"><span class="upico">📸</span><div class="uptxt">Tap to upload image</div><div class="upsub">JPG · PNG · WEBP</div></div>
+    </div>
+    <input type="file" id="fi" accept="image/*" style="display:none" onchange="onFile(this)"/>
+    <div class="brow" id="br1">
+      <button class="btn bpu" onclick="doUpload()">📁 Upload</button>
+      <button class="btn bpp" onclick="startCam()">📷 Camera</button>
+    </div>
+    <div class="brow" id="br2" style="display:none">
+      <button class="btn bpg" onclick="clrImg()">🗑️ Clear</button>
+      <button class="btn bpg" onclick="doUpload()">📁 Replace</button>
+    </div>
+    <button class="banal" id="banal" onclick="doAnalyze()">🚀 Analyze with AI</button>
+  </div>
+  <div class="errb" id="errb"></div>
+  <div class="ldiv" id="ldiv"><div class="sring"></div><div class="ltxt">AI is thinking ✨</div><div class="lsub">Scanning · Detecting · Finding Anime Connections...</div></div>
+  <div class="admid" id="admid"><div class="adm">📢 ADVERTISEMENT<br/><span style="font-size:9px">Google AdSense · 320×50 Banner Slot</span></div></div>
+  <div class="reswrap" id="rw">
+    <div class="reshero"><div class="rmood" id="rm">🌟</div><div><div class="rname" id="rn">—</div><div class="rbadge rc" id="rb">⭐ Common</div></div></div>
+    <div class="card k1"><div class="clbl l1">🏷️ Category</div><div class="cval" id="rc">—</div></div>
+    <div class="card k6"><div class="clbl l6">💬 Description</div><div class="cval" id="rd">—</div></div>
+    <div class="card k2"><div class="clbl l2">🧪 Ingredients / Components</div><div class="pills" id="rp"></div></div>
+    <div class="card k3"><div class="clbl l3">⚡ Anime Intel</div><div class="cval" id="ra">—</div></div>
+    <div class="card k5"><div class="clbl l5">📊 Stats & Info</div><div class="cval" id="rs">—</div></div>
+    <div class="card k4"><div class="clbl l4">💡 Fun Fact</div><div class="cval" id="rf">—</div></div>
+    <div class="admid" style="margin:0 0 11px"><div class="adm">📢 SPONSORED SLOT · 320×50<br/><span style="font-size:9px">Affiliate / Sponsored Content</span></div></div>
+  </div>
+</div>
+
+<!-- PAGE HISTORY -->
+<div class="page" id="pg-history">
+  <div class="adtop"><span class="adlbl">AD</span><div class="adtxt">📢 Sponsored · Earn More with Premium · Upgrade Today</div><span class="adlbl">AD</span></div>
+  <div class="histwrap">
+    <div class="histhdr"><div class="histtitle">🕐 Scan History</div><button class="btncl" onclick="clrHist()">Clear All</button></div>
+    <div id="hcont"></div>
+  </div>
+</div>
+
+<!-- PAGE EARN -->
+<div class="page" id="pg-earn">
+  <div class="adtop"><span class="adlbl">AD</span><div class="adtxt">💰 Turn Your App Into Income · Start Earning Today</div><span class="adlbl">AD</span></div>
+  <div class="earnwrap">
+    <div class="earntit">💰 Earn Money</div>
+    <div class="earnsub">Multiple income streams from your annafom app</div>
+    <div class="estatbox">
+      <div class="estlbl">📊 Earnings Dashboard</div>
+      <div class="esgrid">
+        <div class="esitem"><div class="esval" id="sscans">0</div><div class="eslbl">Total Scans</div></div>
+        <div class="esitem"><div class="esval">$0</div><div class="eslbl">Ad Revenue</div></div>
+        <div class="esitem"><div class="esval">$0</div><div class="eslbl">This Month</div></div>
+      </div>
+    </div>
+    <div class="egrid">
+      <div class="ec e1"><div class="ee">📢</div><div class="et">Ad Revenue</div><div class="ed">Google AdSense & AdMob per impression</div></div>
+      <div class="ec e2"><div class="ee">⭐</div><div class="et">Premium Plan</div><div class="ed">$4.99/mo unlimited scans + no ads</div></div>
+      <div class="ec e3"><div class="ee">🔗</div><div class="et">Affiliate Links</div><div class="ed">Earn 3–10% on product recommendations</div></div>
+      <div class="ec e4"><div class="ee">🤝</div><div class="et">Sponsorships</div><div class="ed">Brand deals & sponsored results</div></div>
+      <div class="ec e5"><div class="ee">👥</div><div class="et">Referrals</div><div class="ed">$0.50–$2 per new user referred</div></div>
+      <div class="ec e6"><div class="ee">☕</div><div class="et">Tips & Donate</div><div class="ed">Ko-fi · Buy Me a Coffee · PayPal</div></div>
+    </div>
+    <div class="adwide"><div class="adm">📢 ADVERTISEMENT SLOT<br/>300×250 Medium Rectangle<br/><span style="font-size:9px">Google AdSense Ready</span></div></div>
+  </div>
+</div>
+
+<!-- PAGE SETTINGS -->
+<div class="page" id="pg-settings">
+  <div class="adtop"><span class="adlbl">AD</span><div class="adtxt">⚙️ annafom Settings · Customize Your Experience</div><span class="adlbl">AD</span></div>
+  <div class="setwrap">
+    <div class="settit">⚙️ Settings</div>
+    <div class="aboutcard"><div class="abname">annafom</div><div class="abver">VERSION 1.0 · AI IMAGE INTELLIGENCE</div></div>
+    <div class="setcard">
+      <div class="sctit" style="color:#ff6bbd">🔑 API Key</div>
+      <div class="apirow"><input type="password" class="apiin" id="k2" placeholder="Paste Anthropic API key..."/><button class="apisave" onclick="saveKey2()">Save</button></div>
+      <div class="apihn" style="margin-top:8px">Get free key at <strong style="color:#ff6bbd">console.anthropic.com</strong></div>
+    </div>
+    <div class="setcard">
+      <div class="sctit" style="color:#4ecdc4">🎛️ Preferences</div>
+      <div class="srow"><div><div class="srlbl">Save scan history</div><div class="srsub">Store past scans on device</div></div><div class="tog on" id="th" onclick="togPref('history',this)"></div></div>
+      <div class="srow"><div><div class="srlbl">Anime mode 🎌</div><div class="srsub">Extra anime info in results</div></div><div class="tog on" id="tn" onclick="togPref('anime',this)"></div></div>
+    </div>
+    <div class="setcard">
+      <div class="sctit" style="color:#ffd93d">🗂️ Data</div>
+      <div class="srow"><div><div class="srlbl">Clear scan history</div><div class="srsub" id="hclbl">0 scans stored</div></div><button onclick="clrHist();updHC()" style="background:rgba(255,80,80,.13);border:1px solid rgba(255,80,80,.28);color:#ff8e8e;padding:6px 12px;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:700;font-size:11px;cursor:pointer">Clear</button></div>
+      <div class="srow"><div><div class="srlbl">Clear API key</div><div class="srsub">Remove stored key from device</div></div><button onclick="clrKey()" style="background:rgba(255,80,80,.13);border:1px solid rgba(255,80,80,.28);color:#ff8e8e;padding:6px 12px;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:700;font-size:11px;cursor:pointer">Clear</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <button class="nbtn on" id="n-home" onclick="goPage('home')"><span class="ni">🏠</span><span class="nl">Home</span></button>
+  <button class="nbtn" id="n-history" onclick="goPage('history')"><span class="ni">🕐</span><span class="nl">History</span></button>
+  <button class="nbtn" id="n-earn" onclick="goPage('earn')"><span class="ni">💰</span><span class="nl">Earn</span></button>
+  <button class="nbtn" id="n-settings" onclick="goPage('settings')"><span class="ni">⚙️</span><span class="nl">Settings</span></button>
+</div>
+</div>
+
+<!-- CAMERA -->
+<div class="camov" id="camov">
+  <div class="camhdr">📷 annafom Camera</div>
+  <video id="camvid" class="camvid" autoplay playsinline></video>
+  <canvas id="camcvs" style="display:none"></canvas>
+  <button class="snapbtn" onclick="snap()">📸</button>
+  <button class="camclose" onclick="stopCam()">✖ Cancel</button>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="detov" id="detov">
+  <button class="detback" onclick="closeDet()">◀ Back to History</button>
+  <img id="detimg" class="detimg" alt=""/>
+  <div id="detcont"></div>
+</div>
+
+<script>
+// Stars
+(function(){var c=document.getElementById('stars');for(var i=0;i<40;i++){var s=document.createElement('div');s.className='star';s.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:'+(Math.random()*3+1)+'px;height:'+(Math.random()*3+1)+'px;animation-delay:'+Math.random()*4+'s;animation-duration:'+(1.5+Math.random()*3)+'s';c.appendChild(s);}})();
+
+var imgB64=null,camStr=null;
+
+window.onload=function(){
+  var k=localStorage.getItem('af_key');
+  if(k){document.getElementById('k1').value=k;document.getElementById('k2').value=k;showKSt('✅ API key ready!');}
+  updHC();updScans();
+};
+
+function goPage(n){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('pg-'+n).classList.add('on');
+  document.getElementById('n-'+n).classList.add('on');
+  if(n==='history')renderHist();
+  if(n==='earn')updScans();
+  window.scrollTo(0,0);
+}
+
+function saveKey(){var v=document.getElementById('k1').value.trim();if(!v){showKSt('⚠️ Enter a key first');return;}localStorage.setItem('af_key',v);document.getElementById('k2').value=v;showKSt('✅ API key saved and ready!');}
+function saveKey2(){var v=document.getElementById('k2').value.trim();if(!v)return;localStorage.setItem('af_key',v);document.getElementById('k1').value=v;showKSt('✅ Saved!');alert('✅ API key saved!');}
+function clrKey(){localStorage.removeItem('af_key');document.getElementById('k1').value='';document.getElementById('k2').value='';showKSt('🗑️ Key cleared');}
+function showKSt(m){var e=document.getElementById('kst');e.textContent=m;e.style.display='block';}
+
+function selAI(id,el){document.querySelectorAll('.aitab').forEach(function(t){t.className='aitab';});el.classList.add('a'+id);}
+
+function doUpload(){document.getElementById('fi').click();}
+function onFile(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){setImg(e.target.result);};r.readAsDataURL(f);}
+function setImg(src){imgB64=src.split(',')[1];var i=document.getElementById('prev');i.src=src;i.style.display='block';document.getElementById('upph').style.display='none';document.getElementById('upbox').onclick=null;document.getElementById('br1').style.display='none';document.getElementById('br2').style.display='flex';document.getElementById('banal').style.display='block';document.getElementById('rw').style.display='none';hideErr();}
+function clrImg(){imgB64=null;var i=document.getElementById('prev');i.src='';i.style.display='none';document.getElementById('upph').style.display='block';document.getElementById('upbox').onclick=doUpload;document.getElementById('br1').style.display='flex';document.getElementById('br2').style.display='none';document.getElementById('banal').style.display='none';document.getElementById('rw').style.display='none';document.getElementById('fi').value='';hideErr();}
+
+async function startCam(){try{camStr=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});document.getElementById('camov').style.display='flex';setTimeout(function(){document.getElementById('camvid').srcObject=camStr;},100);}catch(e){showErr('📷 Camera denied. Allow camera permission.');}}
+function snap(){var v=document.getElementById('camvid'),c=document.getElementById('camcvs');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);setImg(c.toDataURL('image/jpeg',.92));stopCam();}
+function stopCam(){if(camStr)camStr.getTracks().forEach(function(t){t.stop();});document.getElementById('camov').style.display='none';}
+
+async function doAnalyze(){
+  var key=localStorage.getItem('af_key');
+  if(!key){showErr('🔑 Enter your Anthropic API key first! Get one free at console.anthropic.com');return;}
+  if(!imgB64){showErr('📸 Upload or capture an image first!');return;}
+  var btn=document.getElementById('banal');
+  btn.disabled=true;btn.textContent='🔄 Analyzing...';
+  document.getElementById('ldiv').style.display='block';
+  document.getElementById('rw').style.display='none';
+  document.getElementById('admid').style.display='none';
+  hideErr();
+  var prompt='You are annafom AI. Analyze this image and respond ONLY with valid JSON — no markdown, no backticks, no extra text.\n{"name":"specific name of main subject","category":"Food OR Animal OR Plant OR Person OR Anime Character OR Manga OR Object OR Landmark OR Nature OR Technology OR Art OR Other","ingredients":["component 1","component 2","up to 8"],"animeInfo":"If anime/manga: describe character show powers. If food: which anime it appears in. If real object: creative fun anime-style origin story. Be enthusiastic!","description":"2 exciting sentences like an anime character describing this","funFact":"One surprising little-known fact","nutritionOrStats":"Food: calories+nutrients. Character: power stats. Animal: size+habitat. Object: specs.","rarity":"Common OR Uncommon OR Rare OR Legendary","mood":"single emoji for the vibe"}';
+  try{
+    var res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:imgB64}},{type:'text',text:prompt}]}]})});
+    var data=await res.json();
+    if(data.error)throw new Error(data.error.message||'API error');
+    var raw=data.content.map(function(i){return i.text||'';}).join('');
+    var clean=raw.replace(/```json|```/g,'').trim();
+    var r=JSON.parse(clean);
+    fillResults(r);
+    saveHist(r,document.getElementById('prev').src);
+    updScans();
+  }catch(e){showErr('⚠️ '+(e.message||'Analysis failed. Check API key and try again.'));}
+  document.getElementById('ldiv').style.display='none';
+  document.getElementById('admid').style.display='flex';
+  btn.disabled=false;btn.textContent='🚀 Analyze with AI';
+}
+
+function fillResults(r){
+  document.getElementById('rm').textContent=r.mood||'🌟';
+  document.getElementById('rn').textContent=r.name||'Unknown';
+  document.getElementById('rc').textContent=r.category||'—';
+  document.getElementById('rd').textContent=r.description||'—';
+  document.getElementById('ra').textContent=r.animeInfo||'—';
+  document.getElementById('rs').textContent=r.nutritionOrStats||'—';
+  document.getElementById('rf').textContent=r.funFact||'—';
+  var pills=document.getElementById('rp');pills.innerHTML='';
+  (r.ingredients||[]).forEach(function(ing){var p=document.createElement('span');p.className='pill';p.textContent=ing;pills.appendChild(p);});
+  var rb=document.getElementById('rb');
+  var m={Common:'rc',Uncommon:'ru',Rare:'rr',Legendary:'rl'};
+  rb.className='rbadge '+(m[r.rarity]||'rc');rb.textContent='⭐ '+(r.rarity||'Common');
+  document.getElementById('rw').style.display='block';
+  setTimeout(function(){document.getElementById('rw').scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+
+function showErr(m){var e=document.getElementById('errb');e.textContent=m;e.style.display='block';}
+function hideErr(){document.getElementById('errb').style.display='none';}
+
+function saveHist(r,src){
+  if(localStorage.getItem('af_ph')==='off')return;
+  var h=JSON.parse(localStorage.getItem('af_hist')||'[]');
+  h.unshift({id:Date.now(),name:r.name,category:r.category,mood:r.mood,rarity:r.rarity,imgSrc:src,data:r,time:new Date().toLocaleString()});
+  if(h.length>50)h.splice(50);
+  localStorage.setItem('af_hist',JSON.stringify(h));
+  updHC();
+}
+function getHist(){return JSON.parse(localStorage.getItem('af_hist')||'[]');}
+function clrHist(){localStorage.removeItem('af_hist');updHC();renderHist();}
+function updHC(){var n=getHist().length;var el=document.getElementById('hclbl');if(el)el.textContent=n+' scan'+(n===1?'':'s')+' stored';}
+function updScans(){var el=document.getElementById('sscans');if(el)el.textContent=getHist().length;}
+
+function renderHist(){
+  var h=getHist(),el=document.getElementById('hcont');
+  if(!h.length){el.innerHTML='<div class="hempty"><div class="hei">🔍</div><div class="het">No scans yet!</div><div class="hes">Analyze your first image to see history here</div></div>';return;}
+  el.innerHTML='<div class="hcount">'+h.length+' scan'+(h.length===1?'':'s')+' saved</div><div class="hlist">'+h.map(function(x){return'<div class="hcard" onclick="openDet('+x.id+')"><img class="hthumb" src="'+x.imgSrc+'" alt=""/><div class="hinfo"><div class="hname">'+(x.mood||'🌟')+' '+(x.name||'Unknown')+'</div><div class="hcat">'+(x.category||'—')+'</div><div class="htime">'+x.time+'</div></div></div>';}).join('')+'</div>';
+}
+
+function openDet(id){
+  var h=getHist(),item=h.find(function(x){return x.id===id;});
+  if(!item)return;
+  document.getElementById('detimg').src=item.imgSrc;
+  var r=item.data,m={Common:'rc',Uncommon:'ru',Rare:'rr',Legendary:'rl'};
+  document.getElementById('detcont').innerHTML='<div class="reshero"><div class="rmood">'+(r.mood||'🌟')+'</div><div><div class="rname">'+(r.name||'Unknown')+'</div><div class="rbadge '+(m[r.rarity]||'rc')+'">⭐ '+(r.rarity||'Common')+'</div></div></div><div class="card k1"><div class="clbl l1">🏷️ Category</div><div class="cval">'+(r.category||'—')+'</div></div><div class="card k6"><div class="clbl l6">💬 Description</div><div class="cval">'+(r.description||'—')+'</div></div><div class="card k2"><div class="clbl l2">🧪 Ingredients / Components</div><div class="pills">'+(r.ingredients||[]).map(function(i){return'<span class="pill">'+i+'</span>';}).join('')+'</div></div><div class="card k3"><div class="clbl l3">⚡ Anime Intel</div><div class="cval">'+(r.animeInfo||'—')+'</div></div><div class="card k5"><div class="clbl l5">📊 Stats & Info</div><div class="cval">'+(r.nutritionOrStats||'—')+'</div></div><div class="card k4"><div class="clbl l4">💡 Fun Fact</div><div class="cval">'+(r.funFact||'—')+'</div></div><div style="font-size:11px;color:rgba(255,255,255,.28);text-align:center;margin-top:8px;font-weight:700">Scanned: '+item.time+'</div>';
+  document.getElementById('detov').style.display='block';
+  window.scrollTo(0,0);
+}
+function closeDet(){document.getElementById('detov').style.display='none';}
+function togPref(k,el){el.classList.toggle('on');localStorage.setItem('af_p'+k,el.classList.contains('on')?'on':'off');}
+</script>
+</body>
+</html>
